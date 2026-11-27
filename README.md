@@ -1,157 +1,134 @@
-## Integrantes
--Gaston Roberti 116174
--Leandro Piccicacco 116059
--Lucía Hernández Tamagno 116281
--Tiago Elias Melilli 116111
--Alexis Martin Blazek 115977
--Agustín Perata 115580
--Cristian Nahuel Daglio 116017
--Juan Francisco Skanata 116128
--Baltazar Marani 115983
+# Sistema de Reservas de Club Deportivo
+
+API REST para administrar canchas, socios y reservas de fútbol, tenis y pádel en el Club Deportivo Encuentro.
+
+Proyecto backend grupal de Introducción al Desarrollo de Software (FIUBA) 2026, cátedra Lanzillotta.
+
+**Tecnologías:** Python, Flask, MySQL, Docker y Postman.
+
+## Funcionalidades
+
+- Alta, consulta y actualización de canchas y socios, y eliminación de canchas sin reservas.
+- Consulta de canchas disponibles por fecha y horario.
+- Reservas sin superposiciones por cancha ni por socio.
+- Cálculo del importe, conservando la tarifa del momento de la reserva.
+- Estados de reserva: confirmada, cancelada y finalizada.
+- Listados con filtros y paginación (HATEOAS).
+
+## Mi aporte (Lucía Hernández Tamagno)
+
+Desarrollo del módulo de reservas en las distintas capas de la aplicación:
+
+- **Rutas:** creación, consulta, listado y cambio de estado de reservas.
+- **Validaciones:** datos de entrada, horarios y duración.
+- **Reglas de negocio:** control de superposiciones, cálculo del importe y transiciones de estado.
+- **Acceso a datos:** consultas SQL de reservas.
+
+## Equipo
+
+Proyecto realizado por 9 integrantes:
+- Gastón Roberti
+- Leandro Piccicacco
+- Tiago Elias Melilli
+- Alexis Martin Blazek
+- Agustín Perata
+- Cristian Nahuel Daglio
+- Juan Francisco Skanata
+- Baltazar Marani
+- Lucía Hernández Tamagno
 
 ## Requisitos previos
 
-* Tener instalado Docker y Docker Compose en el equipo.
-
----
+- Docker y Docker Compose.
+- Python 3.
+- Postman, para las pruebas.
 
 ## 1. Base de datos (Docker)
 
 ```bash
 # Iniciar el contenedor en segundo plano
-docker-compose up -d
+docker compose up -d
 
-# Detener el contenedor
-docker-compose down
-```
-#ver si la base esta corriendo
+# Ver si la base está corriendo
 docker compose ps
 
-#ver las tablas de la base
+# Detener el contenedor
+docker compose down
+```
+
+Ver las tablas (usuario y contraseña `root`, solo para el entorno local):
+
+```bash
 docker exec -i mysql-club mysql -u root -proot -e "SHOW TABLES FROM Club_Deportivo;"
+```
 
-#entrar al modo iteractivo para visualizar el contenido de las tablas
-docker exec -it mysql-club mysql -u root -p ---> (ingresar root como contrasena)
+Modo interactivo:
 
-#luego en el modo interactivo seleccionar
-USE Club_Deportivo
+```bash
+docker exec -it mysql-club mysql -u root -p
+```
+
+```sql
+USE Club_Deportivo;
 SHOW TABLES;
-
-#para ver el contenido de una tabla especifica:
-SELECT * FROM <nombre de tabla>;
-
-
----
+SELECT * FROM <nombre_de_tabla>;
+```
 
 ## 2. Configuración inicial del entorno
 
-> **Nota:** Ejecutar este paso una única vez al clonar el repositorio o inicializar el proyecto.
+Se ejecuta una sola vez, al clonar el repositorio.
 
-### Opción A: Con virtualenv
+### Opción A: virtualenv
 
-* **Windows:**
-  ```cmd
-  setup_virtualenv.bat
-  ```
+```bash
+# Windows
+setup_virtualenv.bat
 
-* **Linux / macOS:**
-  ```bash
-  chmod +x setup_virtualenv.sh
-  ./setup_virtualenv.sh
-  ```
+# Linux / macOS
+chmod +x setup_virtualenv.sh
+./setup_virtualenv.sh
+```
 
-### Opción B: Con pipenv
+### Opción B: pipenv
 
-* **Windows:**
-  ```cmd
-  setup_pipenv.bat
-  ```
+```bash
+# Windows
+setup_pipenv.bat
 
-* **Linux / macOS:**
-  ```bash
-  chmod +x setup_pipenv.sh
-  ./setup_pipenv.sh
-  ```
-
----
+# Linux / macOS
+chmod +x setup_pipenv.sh
+./setup_pipenv.sh
+```
 
 ## 3. Activar y desactivar el entorno virtual
 
-Para trabajar en futuras sesiones:
+| Acción | virtualenv | pipenv |
+|---|---|---|
+| Activar en Windows | `.venv\Scripts\activate` | `python -m pipx run pipenv shell` |
+| Activar en Linux / macOS | `source .venv/bin/activate` | `pipenv shell` |
+| Desactivar | `deactivate` | `exit` |
 
-### Con virtualenv
+## 4. Ejecutar la aplicación
 
-* **Activar en Windows:**
-  ```cmd
-  .venv\Scripts\activate
-  ```
+Con la base levantada y el entorno configurado:
 
-* **Activar en Linux / macOS:**
-  ```bash
-  source .venv/bin/activate
-  ```
+```bash
+# virtualenv (con el entorno activado)
+python app.py
 
-* **Desactivar (cualquier SO):**
-  ```bash
-  deactivate
-  ```
+# pipenv en Windows
+python -m pipx run pipenv run python app.py
 
-### Con pipenv
+# pipenv en Linux / macOS
+pipenv run python app.py
+```
 
-* **Activar en Windows:**
-  ```cmd
-  python -m pipx run pipenv shell
-  ```
+## 5. Pruebas con Postman
 
-* **Activar en Linux / macOS:**
-  ```bash
-  pipenv shell
-  ```
+Con la base levantada (con sus datos de prueba) y la aplicación corriendo:
 
-* **Desactivar (cualquier SO):**
-  ```bash
-  exit
-  ```
+1. En Postman, ir a **File → Import**.
+2. Elegir el archivo JSON de la carpeta `test`.
+3. Recorrer las subcarpetas de cada endpoint y sus métodos.
 
----
-
-## 4. Ejecutar la aplicación Flask
-
-Con la base de datos levantada y el entorno configurado:
-
-### Usando virtualenv (con el entorno activado)
-
-* **Windows / Linux / macOS:**
-  ```bash
-  python app.py
-  ```
-
-### Usando pipenv
-
-* **Windows:**
-  ```cmd
-  python -m pipx run pipenv run python app.py
-  ```
-
-* **Linux / macOS:**
-  ```bash
-  pipenv run python app.py
-  ```
-
----
-
-## 5. Utilización de los casos de prueba
-
-ACLARACIÓN: nosotros utilizamos postman, las indicaciones dadas serán para este programa
-
-Con la base de datos levantada (junto con sus datos de prueba) y el entorno configurado:
-
-1) Importar el archivo JSON de la carpeta test al programa:
-- File
-- Import
-- Utilice el archivo dado
-
-2) La prueba cuenta con una serie de sub carpetas con los diferentes endpoints y, dentro de ellas, los diferentes métodos con pruebas a realizar
-
-
-En la carpeta test se encuentran los archivos de cada endpont, ahí se especifican los diferentes pruebas cargadas y extras no cargadas, con los resultados esperados.
+En la carpeta `test` están también los archivos de cada endpoint, con las pruebas cargadas, las no cargadas y los resultados esperados.
